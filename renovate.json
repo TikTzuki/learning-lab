@@ -1,0 +1,4 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>TikTzuki/renovate-config", "github>TikTzuki/renovate-config:dormant"]
+}
