@@ -37,7 +37,7 @@ impl Wallet {
     pub fn new(secret_key: &SecretKey, public_key: &PublicKey) -> Self {
         let address = public_key_address(public_key);
         Wallet {
-            secret_key: secret_key.to_string(),
+            secret_key: secret_key.display_secret().to_string(),
             public_key: public_key.to_string(),
             public_address: format!("{:?}", address),
         }
@@ -102,9 +102,12 @@ pub async fn sign_and_send(
     transaction: TransactionParameters,
     secret_key: &SecretKey,
 ) -> Result<H256> {
+    // web3 0.17 signs with its own secp256k1 (0.20); hand it the same 32 bytes in that type.
+    let web3_key = secp256k1_web3::SecretKey::from_slice(&secret_key.secret_bytes())
+        .expect("a valid secp256k1 key is valid in either version");
     let signed = web3
         .accounts()
-        .sign_transaction(transaction, secret_key)
+        .sign_transaction(transaction, &web3_key)
         .await.unwrap();
 
     let transaction_result = web3
@@ -122,7 +125,7 @@ pub async fn establish_web3_connection(url: &str) -> Result<Web3<WebSocket>> {
 #[test]
 fn test_generate_keypair() {
     let (secret_key, public_key) = generate_keypair();
-    println!("secret key: {}", &secret_key);
+    println!("secret key: {}", secret_key.display_secret());
     println!("public key: {}", &public_key.to_string());
 
     let pub_address = public_key_address(&public_key);
