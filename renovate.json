@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>TikTzuki/renovate-config", "github>TikTzuki/renovate-config:dormant"]
+  "extends": ["github>TikTzuki/renovate-config", "github>TikTzuki/renovate-config:dormant"],
+  "packageRules": [
+    {
+      "description": "cryptography/rust: secp256k1_web3 is secp256k1 0.20 pinned on purpose, because web3 0.17 signs with that version's SecretKey. Bumping it re-breaks the build without removing 0.20 (web3 still uses it). Real fix: upgrade or drop web3.",
+      "matchDepNames": ["secp256k1_web3"],
+      "enabled": false
+    }
+  ]
 }
